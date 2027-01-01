@@ -40,8 +40,7 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
   publicar:
     needs: ofertas
-    # En un repositorio privado no se publica
-    if: ${{ !cancelled() && !github.event.repository.private && (github.event_name != 'schedule' || needs.ofertas.outputs.cambio == 'si') }}
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.ofertas.outputs.cambio == 'si') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
