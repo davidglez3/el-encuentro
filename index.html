@@ -57,10 +57,10 @@ header b a{text-decoration:none}
 .tap{display:grid;grid-template-columns:54px minmax(0,1fr);gap:16px;align-items:start}
 .tap svg{width:54px}.tap p{font-size:16px;margin:4px 0 6px}.tap strong{font-size:19px}
 @media(max-width:900px){.taps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.taps{grid-template-columns:minmax(0,1fr);gap:26px}}
-.ofs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:28px 0 56px}
+.ofs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin:28px 0 56px}
 .of{background:var(--beer);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:8px}.of:first-child{background:var(--red);color:#fff}
 .of strong{font:800 clamp(34px,4vw,46px)/1 Anybody,"Arial Black",sans-serif;margin-top:auto;padding-top:14px;white-space:nowrap}.of p{font-size:16px}
-.sub{font-size:30px}@media(max-width:900px){.ofs{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.ofs{grid-template-columns:minmax(0,1fr)}}
+.sub{font-size:30px}
 .food{margin-top:44px;background:var(--pink);padding:26px;border-radius:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;align-items:center}
 @media(max-width:600px){.food{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -120,24 +120,16 @@ const noches=[
 {dia:5,d:'Viernes',g:'Karaoke',o:'Canta quien quiera',t:'Elige canción en la barra. Desafinar está permitido.',h:'22:00'},
 {dia:6,d:'Sábado',g:'Fiesta con DJ',o:'Pista abierta hasta el cierre',t:'Se apartan las mesas y se baila.',h:'23:00'},
 {dia:0,d:'Domingo',g:'Juegos de mesa',o:'Plan tranquilo de tarde',t:'Dominó, cartas y parchís con algo de picar.',h:'16:00'}];
-/* EDITA AQUÍ las ofertas */
-const ofertas=[
-['Cubo de cinco','Cinco botellines de lager en hielo, para la mesa.','9 €'],
-['Jarra de litro','Lager de la casa. Sale a 2 € la caña.','8 €'],
-['Tabla de cata','Cuatro vasos de 12,5 cl, los grifos que elijas.','6 €'],
-['Caña y alloco','Una lager y una ración de plátano macho frito.','5 €']];
-/* EDITA AQUÍ las cervezas. c: color del vaso */
-const grifos=[
-['Lager de la casa','Limpia, seca y muy fría.','4,8 %','2,50 €','#ffcf3d'],
-['Trigo con hibisco','Ácida y floral, de color rosa.','4,5 %','3,20 €','#ff6f91'],
-['Pale ale de mango','Fruta madura y amargor corto.','5,2 %','3,40 €','#ffab1f'],
-['Tostada','Pan, caramelo y final seco.','5,6 %','3,20 €','#b8501c'],
-['IPA','Resina, pomelo y buen amargor.','6,5 %','3,80 €','#f08a12'],
-['Stout de café y cacao','Densa, tostada, para beber despacio.','7,2 %','4,00 €','#2b0a12']];
 const $=i=>document.getElementById(i),hoy=new Date().getDay();
 $('noches').innerHTML=noches.map(n=>`<div class="night${n.dia===hoy?' hoy':''}"><b>${n.d}${n.dia===hoy?', hoy':''}</b><div><h3>${n.g}</h3><em>${n.o}</em></div><p>${n.t}</p><span>${n.h}</span></div>`).join('');
-$('ofertas').innerHTML=ofertas.map(([n,t,p])=>`<div class="of"><h3>${n}</h3><p>${t}</p><strong>${p}</strong></div>`).join('');
-$('grifos').innerHTML=grifos.map(([n,t,a,p,c])=>`<div class="tap"><svg viewBox="0 0 54 84" aria-hidden="true"><path d="M5 18h44l-5 58q-1 6-7 6H17q-6 0-7-6z" fill="${c}"/><path d="M36 18h13l-5 58q-1 6-7 6h-5z" fill="#12100e" opacity=".22"/><path d="M3 22C0 10 10 4 17 8c4-9 18-9 21 0 8-4 16 3 13 14z" fill="#fff" stroke="#12100e" stroke-width="2"/></svg><div><h3>${n}</h3><p>${t} ${a}</p><strong>${p}</strong></div></div>`).join('');
+/* Ofertas y grifos están en ofertas.json y cervezas.json; se cambian por Telegram */
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),f=new Date(),
+dia=[f.getFullYear(),String(f.getMonth()+1).padStart(2,'0'),String(f.getDate()).padStart(2,'0')].join('-');
+fetch('ofertas.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(l=>{
+l=l.filter(o=>!o.hasta||o.hasta>=dia);if(!l.length)throw 0;
+$('ofertas').innerHTML=l.map(o=>`<div class="of"><h3>${esc(o.nombre)}</h3><p>${esc(o.texto)}</p>${o.hasta?`<p><b>Hasta el ${esc(o.hasta.slice(8)+'/'+o.hasta.slice(5,7))}</b></p>`:''}<strong>${esc(o.precio)}</strong></div>`).join('')
+}).catch(()=>{$('ofertas').innerHTML='<p>Pregunta en la barra por las ofertas de hoy.</p>'});
+fetch('cervezas.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(l=>{$('grifos').innerHTML=l.map(c=>`<div class="tap"><svg viewBox="0 0 54 84" aria-hidden="true"><path d="M5 18h44l-5 58q-1 6-7 6H17q-6 0-7-6z" fill="${esc(c.color)}"/><path d="M36 18h13l-5 58q-1 6-7 6h-5z" fill="#12100e" opacity=".22"/><path d="M3 22C0 10 10 4 17 8c4-9 18-9 21 0 8-4 16 3 13 14z" fill="#fff" stroke="#12100e" stroke-width="2"/></svg><div><h3>${esc(c.nombre)}</h3><p>${esc(c.texto)} ${esc(c.grados).replace(" ","\u00a0")}</p><strong>${esc(c.precio)}</strong></div></div>`).join('')}).catch(()=>{$('grifos').innerHTML='<p>Pregunta en la barra por los grifos de hoy.</p>'});
 let s='<path fill="#e3a547" d="M0 0h400v300H0z"/>';
 for(let y=0;y<4;y++)for(let x=0;x<5;x++){const X=x*100,Y=y*100,o=(x+y)%2;
 s+=[[48,o?'#12100e':'#4b6323'],[37,'#fbf0da'],[29,o?'#4b6323':'#12100e'],[16,'#efc27a'],[6,'#12100e']].map(([r,f])=>`<circle cx="${X}" cy="${Y}" r="${r}" fill="${f}"/>`).join('')+`<path d="M${X+50} ${Y+28}l16 22-16 22-16-22z" fill="#12100e"/>`}

@@ -1,0 +1,6 @@
+[
+  {"id": 1, "nombre": "Cubo de cinco", "texto": "Cinco botellines de lager en hielo, para la mesa.", "precio": "9 €", "hasta": null},
+  {"id": 2, "nombre": "Jarra de litro", "texto": "Lager de la casa. Sale a 2 € la caña.", "precio": "8 €", "hasta": null},
+  {"id": 3, "nombre": "Tabla de cata", "texto": "Cuatro vasos de 12,5 cl, los grifos que elijas.", "precio": "6 €", "hasta": null},
+  {"id": 4, "nombre": "Caña y alloco", "texto": "Una lager y una ración de plátano macho frito.", "precio": "5 €", "hasta": null}
+]

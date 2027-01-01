@@ -1,0 +1,8 @@
+[
+  {"id": 1, "nombre": "Lager de la casa", "texto": "Limpia, seca y muy fría.", "grados": "4,8 %", "precio": "2,50 €", "color": "#ffcf3d"},
+  {"id": 2, "nombre": "Trigo con hibisco", "texto": "Ácida y floral, de color rosa.", "grados": "4,5 %", "precio": "3,20 €", "color": "#ff6f91"},
+  {"id": 3, "nombre": "Pale ale de mango", "texto": "Fruta madura y amargor corto.", "grados": "5,2 %", "precio": "3,40 €", "color": "#ffab1f"},
+  {"id": 4, "nombre": "Tostada", "texto": "Pan, caramelo y final seco.", "grados": "5,6 %", "precio": "3,20 €", "color": "#b8501c"},
+  {"id": 5, "nombre": "IPA", "texto": "Resina, pomelo y buen amargor.", "grados": "6,5 %", "precio": "3,80 €", "color": "#f08a12"},
+  {"id": 6, "nombre": "Stout de café y cacao", "texto": "Densa, tostada, para beber despacio.", "grados": "7,2 %", "precio": "4,00 €", "color": "#2b0a12"}
+]

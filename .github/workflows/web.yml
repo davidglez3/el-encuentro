@@ -1,0 +1,62 @@
+name: Ofertas y publicación
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "7,22,37,52 8-22 * * *" # cada 15 min en horario UTC
+permissions:
+  contents: read
+concurrency:
+  group: web
+jobs:
+  ofertas:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      cambio: ${{ steps.subir.outputs.cambio }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Leer Telegram
+        run: python3 bot/ofertas_bot.py recoger
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_ADMINS: ${{ secrets.TELEGRAM_ADMINS }}
+      - name: Guardar ofertas
+        id: subir
+        run: |
+          if git diff --quiet -- ofertas.json cervezas.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualiza ofertas desde Telegram" -- ofertas.json cervezas.json
+          git push
+          echo "cambio=si" >> "$GITHUB_OUTPUT"
+      - name: Responder en Telegram
+        run: python3 bot/ofertas_bot.py confirmar
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+  publicar:
+    needs: ofertas
+    # En un repositorio privado no se publica
+    if: ${{ !cancelled() && !github.event.repository.private && (github.event_name != 'schedule' || needs.ofertas.outputs.cambio == 'si') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: mkdir _site && cp index.html ofertas.json cervezas.json _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v4
